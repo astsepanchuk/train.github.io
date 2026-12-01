@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#FFD83D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Тренажёр">
+<title>Порядок действий: тренажёр</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&family=Russo+One&display=swap" rel="stylesheet">
+<style>
+:root{--yellow:#FFD83D;--ink:#16213E;--red:#E8344A;--mint:#27C9A5;--sky:#8FD3FF;--pink:#FF9BB8;--white:#fff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;color-scheme:light;background:#FFD83D}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;min-height:100dvh;touch-action:manipulation;font-family:'Rubik',system-ui,sans-serif;color:var(--ink);background:var(--yellow);padding:34px 14px 60px}
+body::before{content:'';position:fixed;inset:0 0 auto 0;height:14px;z-index:5;background:repeating-linear-gradient(45deg,var(--ink) 0 14px,var(--yellow) 14px 28px)}
+.wrap{max-width:780px;margin:0 auto}
+h1,h2,h3,.rus{font-family:'Russo One',Impact,'Arial Black',sans-serif;font-weight:400}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.logo{font-size:clamp(22px,5vw,34px);margin:0;transform:rotate(-1.5deg);text-shadow:3px 3px 0 var(--red);line-height:1}
+.logo small{display:block;font-family:'Rubik',sans-serif;font-size:14px;font-weight:600;text-shadow:none;margin-top:6px}
+.snd{display:flex;gap:8px;align-items:center;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:6px 10px;box-shadow:4px 4px 0 var(--ink)}
+.snd input{width:90px;accent-color:var(--red)}
+.card{background:#fff;border:3px solid var(--ink);border-radius:16px;box-shadow:6px 6px 0 var(--ink);padding:18px;margin-bottom:18px}
+.btn{min-height:44px;font:inherit;font-weight:800;cursor:pointer;color:var(--ink);background:var(--mint);border:3px solid var(--ink);border-radius:12px;padding:10px 16px;box-shadow:4px 4px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
+.btn.red{background:var(--red);color:#fff}
+.btn.ghost{background:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:4px solid var(--red);outline-offset:2px}
+#mute{min-width:118px}
+#mute[aria-pressed=true]{background:var(--red);color:#fff}
+.menu-title{font-size:clamp(22px,4vw,30px);margin:6px 0 14px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.mode{text-align:left;font:inherit;cursor:pointer;background:#fff;border:3px solid var(--ink);border-radius:16px;box-shadow:6px 6px 0 var(--ink);padding:16px;color:var(--ink);transition:transform .1s}
+.mode:hover{transform:rotate(-1deg) translateY(-3px);background:var(--sky)}
+.mode .em{font-size:40px;display:block}
+.mode b{font-family:'Russo One',Impact,sans-serif;font-weight:400;font-size:20px;display:block;margin:4px 0}
+.mode span.d{font-size:14px;line-height:1.4;display:block}
+.mode .rec{display:inline-block;margin-top:8px;font-size:12px;font-weight:800;background:var(--yellow);border:2px solid var(--ink);border-radius:8px;padding:2px 8px}
+.bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+.stats{display:flex;gap:10px;align-items:center;font-weight:800;flex-wrap:wrap}
+.pill{background:#fff;border:3px solid var(--ink);border-radius:999px;padding:3px 12px;box-shadow:3px 3px 0 var(--ink)}
+.patient{display:flex;gap:14px;align-items:center}
+#patient{font-size:64px;line-height:1;flex:none;width:80px;text-align:center}
+.bubble{position:relative;flex:1;background:var(--sky);border:3px solid var(--ink);border-radius:14px;padding:10px 14px;font-weight:600;min-height:54px;display:flex;align-items:center}
+.bubble::before{content:'';position:absolute;left:-13px;top:50%;margin-top:-10px;border:10px solid transparent;border-right:12px solid var(--ink);border-left:0}
+.meter{height:16px;border:3px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden;margin-top:10px}
+.meter i{display:block;height:100%;background:var(--mint);transition:width .3s}
+.meter.time i{background:var(--red);transition:width .1s linear}
+.lbl{font-size:12px;font-weight:800;margin-top:8px;display:flex;justify-content:space-between}
+.qhead{display:flex;gap:10px;align-items:center}
+.qhead .em{font-size:38px}
+.qhead h2{margin:0;font-size:clamp(20px,4vw,26px)}
+#qText{margin:10px 0 4px;line-height:1.45}
+.hint{font-size:14px;font-weight:600;background:var(--yellow);border:2px dashed var(--ink);border-radius:10px;padding:6px 10px;margin:10px 0}
+.opts{margin:12px 0}
+.zt{font-weight:800;margin:14px 0 6px}
+.pool{display:grid;gap:8px;min-height:60px;padding:8px;border:3px dashed var(--ink);border-radius:12px;background:#F4F8FF}
+.item{display:grid;grid-template-columns:22px 32px 1fr;gap:8px;align-items:center;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:8px 10px;box-shadow:3px 3px 0 var(--ink);line-height:1.35;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.item:hover:not(.locked){background:var(--sky)}
+.item.locked{cursor:default;background:var(--mint)}
+.item.found{background:var(--pink)}
+.item.dragging{opacity:.35}
+.item.ghost{position:fixed;left:0;top:0;z-index:100;pointer-events:none;opacity:.96;transform:rotate(-2deg);box-shadow:8px 8px 0 var(--ink);background:var(--sky)}
+.grip{font-size:20px;line-height:1;touch-action:none;cursor:grab;text-align:center}
+.slots{display:grid;gap:8px}
+.slot{display:grid;grid-template-columns:36px 1fr;gap:8px;align-items:center;padding:6px;border:3px dashed var(--ink);border-radius:12px;min-height:60px;background:#fff}
+.slot.filled{border-style:solid}
+.slot.ok{background:#D9F7EE}
+.slot.bad{background:#FFD9DF}
+.pool.over,.slot.over,.trash.over{background:#FFF3B0;border-style:solid}
+.sn{width:32px;height:32px;border-radius:50%;background:var(--red);color:#fff;font-family:'Russo One',Impact,sans-serif;display:grid;place-items:center;font-size:16px}
+.ph,.empty{color:#6b7488;font-size:14px;padding-left:6px}
+.trash{min-height:70px;border:3px dashed var(--red);border-radius:12px;padding:8px;display:grid;gap:8px;background:#FFF0F3}
+.item.shake,.slot.shake{animation:shake .4s}
+.num{width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:inline-grid;place-items:center;font-weight:800;font-size:14px}
+.num.sm{width:24px;height:24px;font-size:12px;margin-right:4px}
+.badge{justify-self:end;min-width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-family:'Russo One',Impact,sans-serif;font-size:17px}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px) rotate(-1deg)}40%{transform:translateX(9px) rotate(1deg)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.review{background:#FFF3B0;border:3px solid var(--ink);border-radius:12px;padding:12px 14px;margin:12px 0}
+.review ol{padding-left:0;list-style:none;margin:8px 0}
+.review li{margin:6px 0}
+.tip{font-weight:600;margin:8px 0 0}
+select{font:inherit;font-weight:600;border:3px solid var(--ink);border-radius:10px;padding:6px;max-width:100%;background:#fff;color:var(--ink)}
+.big{font-size:84px;line-height:1;text-align:center}
+.res h2{text-align:center;font-size:clamp(24px,5vw,34px);margin:8px 0}
+.res p{text-align:center;font-size:18px;font-weight:600}
+.misses{margin:14px 0;padding-left:20px}
+.fall{position:fixed;top:-60px;pointer-events:none;z-index:50;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(360deg)}}
+.foot{font-size:12px;text-align:center;margin-top:24px;font-weight:600}
+@media (pointer:coarse){.item{grid-template-columns:40px 30px 1fr}.grip{font-size:26px;padding:10px 0;margin:-10px 0}.snd input{width:110px}}
+@media (prefers-reduced-motion:reduce){.item.shake,.slot.shake{animation:none}.mode:hover{transform:none}.btn,.meter i{transition:none}}
+@media (max-width:520px){#patient{font-size:48px;width:60px}.item{grid-template-columns:20px 30px 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1 class="logo">🚑 ПОРЯДОК ДЕЙСТВИЙ: ТРЕНАЖЁР</h1>
+    <div class="snd">
+      <button class="btn" id="mute" aria-pressed="false" title="Выключить или включить все звуки">🔊 Звук вкл</button>
+      <label class="sr" for="vol" style="font-weight:800;font-size:13px">Громкость</label>
+      <input type="range" id="vol" min="0" max="100" value="70">
+    </div>
+  </div>
+
+  <section id="menu">
+    <div class="card"><h2 class="menu-title">Выберите режим</h2>
+      <p style="margin:0;line-height:1.45">20 вопросов на порядок действий при оказании первой помощи. Выбирайте шаги в правильной последовательности.</p>
+    </div>
+    <div class="modes" id="modes"></div>
+  </section>
+
+  <section id="game" hidden>
+    <div class="bar">
+      <button class="btn ghost" id="back">← В меню</button>
+      <div class="stats"><span class="pill" id="modeName"></span><span class="pill" id="prog"></span><span class="pill" id="hearts" hidden></span><span class="pill" id="scoreP"></span></div>
+    </div>
+    <div class="card">
+      <div class="patient"><div id="patient" aria-hidden="true">🤕</div><div class="bubble" id="bubble" aria-live="polite"></div></div>
+      <div class="lbl"><span>Состояние пострадавшего</span></div>
+      <div class="meter"><i id="trustFill" style="width:30%"></i></div>
+      <div id="timerWrap" hidden><div class="lbl"><span>Оставшееся время</span><span id="timerTxt"></span></div><div class="meter time"><i id="timerFill" style="width:100%"></i></div></div>
+    </div>
+    <div class="card">
+      <div id="jumpWrap" hidden style="margin-bottom:10px"><label for="jump" style="font-weight:800">Прыгнуть к вопросу: </label><select id="jump"></select></div>
+      <div class="qhead"><span class="em" id="qEmoji"></span><h2 id="qTitle"></h2></div>
+      <p id="qText"></p>
+      <div class="hint" id="hint"></div>
+      <div class="opts" id="opts"></div>
+      <div id="review"></div>
+      <div class="actions" id="actions"></div>
+    </div>
+  </section>
+
+  <section id="results" hidden></section>
+  <p class="foot">Учебный тренажёр по материалам файла «ЭКЗАМЕН — Порядок действий».</p>
+</div>
+
+<script>
+function showErr(err){
+  var d=document.getElementById('errBox');
+  if(!d){d=document.createElement('pre');d.id='errBox';d.style.cssText='white-space:pre-wrap;background:#fff;border:3px solid #E8344A;border-radius:12px;padding:10px;font-size:12px;margin:10px 0';var w=document.querySelector('.wrap');w.insertBefore(d,w.children[1]);}
+  d.textContent='Ошибка: '+(err&&err.message?err.message:err);
+}
+window.addEventListener('error',function(e){showErr(e.message)});
+
+/* ============ ЗВУКИ ============
+   Мемные звуки грузятся из интернета (по нескольку ссылок на звук — берётся первая рабочая).
+   Если ничего не загрузилось, играет встроенный синтезатор. Свои ссылки можно вписать сюда. */
+const M='https://www.myinstants.com/media/sounds/';
+const NET_SOUNDS = {
+  boom:    [M+'vine-boom.mp3'],
+  bruh:    [M+'bruh.mp3'],
+  trombone:[M+'sad-trombone.mp3',M+'wah-wah-sad-trombone.mp3'],
+  airhorn: [M+'air-horn-club-sample_1.mp3',M+'mlg-airhorn.mp3'],
+  oof:     [M+'roblox-death-sound_1.mp3'],
+  fart:    [M+'fart-with-extra-reverb.mp3'],
+  bong:    [M+'taco-bell-bong-sfx.mp3'],
+  metal:   [M+'metal-pipe-clang.mp3'],
+  wilhelm: [M+'wilhelm_scream.mp3'],
+  xp:      [M+'windows-xp-error.mp3'],
+  emotional:[M+'emotional-damage-meme.mp3'],
+  fahh:    [M+'fahhhhhhhhhhhhhh.mp3',M+'fahh.mp3'],
+  wow:     [M+'anime-wow-sound-effect.mp3'],
+  tada:    [M+'tada-fanfare-a-6313.mp3'],
+  rimshot: [M+'ba-dum-tss.mp3',M+'rimshot.mp3']
+};
+const SYN_ALIAS={metal:'boom',xp:'bruh',wilhelm:'oof',emotional:'bruh',fahh:'fart',wow:'bong',tada:'fanfare',rimshot:'bong'};
+const EVENTS = { pop:['pop'], good:['ding'], bad:['bruh','boom','oof','metal','xp','wilhelm'], trap:['trombone','fart','fahh','emotional'], found:['bong','airhorn','wow'], win:['airhorn','wow','tada','rimshot'], lose:['trombone','wilhelm','xp','emotional'], siren:['siren'], tick:['tick'] };
+
+const Snd = (() => {
+  let ctx=null, master=null, muted=false, vol=.7;
+  const ok=new Map(), live=new Set();
+  try{ const s=JSON.parse(localStorage.getItem('skoraya-snd')||'{}'); if(typeof s.muted==='boolean')muted=s.muted; if(typeof s.vol==='number')vol=s.vol; }catch(e){}
+  const save=()=>{ try{localStorage.setItem('skoraya-snd',JSON.stringify({muted,vol}))}catch(e){} };
+  function C(){ if(!ctx){ const A=window.AudioContext||window.webkitAudioContext; if(!A)return null; ctx=new A(); try{const b=ctx.createBuffer(1,1,22050),sr=ctx.createBufferSource();sr.buffer=b;sr.connect(ctx.destination);sr.start(0)}catch(e){} master=ctx.createGain(); master.gain.value=muted?0:vol; master.connect(ctx.destination);} if(ctx.state==='suspended')ctx.resume(); return ctx; }
+  function tone(f,d,type='sine',g=.3,t0=0,slide=null){ const c=C(); if(!c)return; const t=c.currentTime+t0, o=c.createOscillator(), a=c.createGain(); o.type=type; o.frequency.setValueAtTime(f,t); if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d); a.gain.setValueAtTime(.0001,t); a.gain.exponentialRampToValueAtTime(g,t+.02); a.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(a); a.connect(master); o.start(t); o.stop(t+d+.05); }
+  function noise(d,g,t0=0){ const c=C(); if(!c)return; const n=c.sampleRate*d, b=c.createBuffer(1,n,c.sampleRate), x=b.getChannelData(0); for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(1-i/n); const s=c.createBufferSource(), a=c.createGain(); s.buffer=b; a.gain.value=g; s.connect(a); a.connect(master); s.start(c.currentTime+t0); }
+  const synth={
+    pop(){tone(520,.08,'square',.12,0,780)},
+    tick(){tone(1000,.04,'square',.1)},
+    ding(){tone(880,.25,'triangle',.3);tone(1320,.35,'triangle',.25,.09)},
+    bruh(){tone(180,.5,'sawtooth',.35,0,70);tone(90,.5,'square',.15,0,50)},
+    boom(){tone(140,.9,'sine',.9,0,32);noise(.3,.5)},
+    oof(){tone(320,.14,'square',.22,0,160);tone(160,.22,'square',.2,.12,90)},
+    trombone(){[[311,.28],[293,.28],[277,.28]].forEach((n,i)=>tone(n[0],n[1],'sawtooth',.28,i*.3));tone(261,1,'sawtooth',.3,.9,190)},
+    airhorn(){for(let i=0;i<3;i++){tone(466,.22,'sawtooth',.22,i*.28);tone(554,.22,'sawtooth',.18,i*.28);tone(698,.22,'square',.09,i*.28)}},
+    fart(){tone(95,.12,'sawtooth',.35,0,70);tone(85,.12,'sawtooth',.2,.14,60);tone(75,.3,'sawtooth',.3,.3,38)},
+    bong(){tone(660,.25,'triangle',.4);tone(330,.7,'sine',.5,.05,300)},
+    buzz(){tone(150,.35,'sawtooth',.22,0,110)},
+    chime(){[523,659,784].forEach((f,i)=>tone(f,.4,'triangle',.22,i*.1))},
+    fanfare(){[523,659,784].forEach((f,i)=>tone(f,.14,'square',.16,i*.13));tone(1046,.6,'square',.2,.4)},
+    siren(){for(let i=0;i<2;i++){tone(960,.38,'square',.1,i*.8);tone(770,.38,'square',.1,i*.8+.4)}}
+  };
+  function warm(){ Object.entries(NET_SOUNDS).forEach(([k,urls])=>{ let i=0; const tryNext=()=>{ if(i>=urls.length){ok.set(k,false);return} const a=new Audio(); a.preload='auto'; a.addEventListener('canplaythrough',()=>ok.set(k,a),{once:true}); a.addEventListener('error',()=>{i++;tryNext()},{once:true}); a.src=urls[i]; a.load(); }; tryNext(); }); }
+  function stopLive(){ live.forEach(a=>{try{a.pause()}catch(e){}}); live.clear(); }
+  function play(ev){
+    if(muted)return;
+    const name=EVENTS[ev]?EVENTS[ev][Math.floor(Math.random()*EVENTS[ev].length)]:ev;
+    const src=ok.get(name);
+    if(src){ const a=src.cloneNode(); a.volume=vol; live.add(a); a.addEventListener('ended',()=>live.delete(a)); a.play().catch(()=>{ live.delete(a); const f=synth[SYN_ALIAS[name]||name]; f&&f(); }); return; }
+    const f=synth[SYN_ALIAS[name]||name]; if(f)f();
+  }
+  function setMuted(m){ muted=m; if(master)master.gain.value=m?0:vol; if(m)stopLive(); save(); }
+  function setVol(v){ vol=v; if(master&&!muted)master.gain.value=v; save(); }
+  return { play, warm, unlock:C, setMuted, setVol, get muted(){return muted}, get vol(){return vol} };
+})();
+
+/* ============ ВОПРОСЫ (ответы — из твоего файла) ============ */
+const Q = [
+{e:'🕷️',t:'Присосавшийся клещ',q:'Первая помощь при обнаружении присосавшегося иксодового клеща.',a:[4,2,3,1,6,7],tip:'Осмотр → руки → перчатки → нитяная петля → руки → к врачу. Масло и йод не применяются.',o:['удалить клеща при помощи прочной нитяной петли, завязанной в узел как можно ближе к хоботку клеща','руки перед удалением клеща вымыть с мылом','надеть перчатки','осмотреть место укуса, убедиться, что это клещ','смазать клеща подсолнечным маслом','руки после удаления клеща вымыть с мылом','порекомендовать обратиться к врачу для назначения препарата для профилактики инфекций, передающихся клещами','смазать кожу вокруг клеща спиртовым раствором йода']},
+{e:'🐍',t:'Укус змеи в ногу',q:'Первая помощь при укусе ядовитой змеи за ногу.',a:[1,8,3,5,2],tip:'Прижать → скорая → бинтуем от ПАЛЬЦЕВ к паху → неподвижность → наблюдать. Жгут и отсасывание яда не применяются.',o:['сразу же рукой через одежду или пакет прижать место укуса','наблюдать за пострадавшим до приезда скорой помощи','наложить давящую повязку по всей длине ноги, начиная бинтовать от пальцев к области паха','наложить давящую повязку по всей длине ноги, начиная бинтовать от области паха к пальцам','обеспечить ноге неподвижность, вынести пострадавшего к машине скорой помощи','наложить жгут выше места укуса','немедленно отсосать яд из раны','попросить вызвать бригаду скорой помощи или сделать это самостоятельно']},
+{e:'🧪',t:'Попадание уксуса внутрь',q:'Первая помощь при попадании внутрь агрессивной жидкости (не разбавленный пищевой уксус).',a:[8,2,6,3,1],tip:'Забрать бутылку → скорая → прополоскать рот → не более 1 стакана воды → наблюдать. Рвоту и соду не применять.',o:['наблюдать за пострадавшим до приезда скорой помощи','попросить вызвать бригаду скорой помощи или сделать это самостоятельно','дать пострадавшему выпить не более одного стакана чистой воды','дать пострадавшему выпить не более одного стакана воды с разведенной пищевой содой','вызвать рвоту','предложить пострадавшему прополоскать полость рта водой','дать пострадавшему выпить молока','забрать бутылку с уксусом из рук пострадавшего']},
+{e:'⚡',t:'Электротравма',q:'Первая помощь при бытовой электротравме неисправным электрочайником.',a:[5,7,8,2,3,4,6,1],tip:'Сначала обесточить. Потом помощь → скорая → сознание → дыхание → СЛР → до приезда → наблюдать.',o:['наблюдать за пострадавшим до приезда бригады скорой помощи','оценить сознание','оценить дыхание','при отсутствии сознания, дыхания приступить к сердечно-легочной реанимации','обесточить чайник','проводить сердечно-легочную реанимацию до приезда бригады скорой медицинской помощи или до появления дыхания, сердцебиения, затем привести пострадавшего в боковое устойчивое положение','позвать на помощь','попросить вызвать бригаду скорой помощи или сделать это самостоятельно']},
+{e:'🍗',t:'Инородное тело в дыхательных путях',q:'Первая помощь при попадании инородного тела в гортань и закупорке дыхательных путей у взрослого.',a:[8,5,4,2,1,7],tip:'Спросить → позвать → скорая → 5 ударов по спине → 5 толчков в живот → если упал — массаж сердца.',o:['осуществить 5 абдоминальных толчков, сжимая эпигастральную область по направлению вглубь и вверх на себя (или менее 5 толчков до момента изгнания инородного тела из дыхательных путей)','осуществить 5 сильных скользящих ударов в межлопаточной области пострадавшего основанием ладони ведущей руки по спине','освободить грудную клетку от одежды','попросить вызвать бригаду скорой помощи или сделать это самостоятельно','позвать на помощь','начать проводить искусственное дыхание, в случае утраты сознания и дыхания','начать проводить непрямой массаж сердца, в случае утраты сознания и дыхания','задать пострадавшему вопрос для уточнения полной или неполной закупорки дыхательных путей и попросить продолжать по возможности кашлять']},
+{e:'🩸',t:'Артериальное кровотечение, предплечье',q:'Первая помощь при ранении левого предплечья (пострадавший на проезжей части, в сознании, жалуется на боли в левой руке, в области верхней трети левого предплечья глубокая рана, из которой пульсирующей струей вытекает кровь алого цвета).',a:[2,7,6,8,5,1,4,3],tip:'С дороги → рука вверх → пальцем прижать → помощь за жгутом → скорая → жгут → повязка → наблюдать.',o:['наложить кровоостанавливающий жгут выше места ранения','увести пострадавшего с проезжей части в безопасное место','наблюдать за пострадавшим до приезда бригады скорой помощи','наложить повязку на место ранения','попросить вызвать бригаду скорой помощи или сделать это самостоятельно','осуществить пальцевое прижатие сосуда выше места повреждения','придать руке пострадавшего возвышенное положение','позвать на помощь, попросить из автомобильной аптечки достать кровоостанавливающий жгут']},
+{e:'🌊',t:'Утопление',q:'Первая помощь при утоплении.',a:[7,8,3,5,6,2,4],tip:'Помощь → скорая → развернуть и сжать грудную клетку (вода) → на спину → рот от ила → дыхание → 30 нажатий, потом 2 вдоха.',o:['при отсутствии дыхания начать проведение реанимационных мероприятий с двух вдохов, а затем выполнить 30 нажатий на грудную клетку','проверить дыхание','развернуть пострадавшего и сжать в области грудной клетки','при отсутствии дыхания начать проведение реанимационных мероприятий с 30 нажатий на грудную клетку, а затем выполнить два вдоха','перевернуть пострадавшего на спину','обеспечить проходимость дыхательных путей (очистить полость рта от ила)','позвать на помощь','попросить вызвать бригаду скорой помощи или сделать это самостоятельно']},
+{e:'🤢',t:'Открытая травма живота',q:'Первая помощь при открытой травме живота с выпадением петель кишечника.',a:[7,8,5,3],tip:'Помощь → скорая → прикрыть влажным чистым платком → наблюдать. Не вправлять и не поить.',o:['вправить выпавшие органы в брюшную полость','обернуть выпавшие органы одеждой пострадавшего','наблюдать за пострадавшим до приезда бригады скорой помощи','стянуть живот тугой повязкой','прикрыть сверху выпавшие органы чистым платком, смоченным чистой водой','дать пострадавшему выпить воды','позвать на помощь','попросить вызвать бригаду скорой помощи или сделать это самостоятельно']},
+{e:'😴',t:'Человек лежит на улице',q:'Первая помощь при обнаружении лежащего человека на улице (падение произошло у Вас на глазах).',a:[5,7,3,1,6,4,2,8],tip:'Безопасность → перчатки → окликнуть → позвать → дыхание → скорая → СЛР → продолжать до приезда.',o:['при отсутствии сознания позвать на помощь','при отсутствии дыхания, сердечной деятельности приступить к сердечно-легочной реанимации','окликнуть человека, проверить наличие сознания','попросить вызвать бригаду скорой помощи или сделать это самостоятельно','осмотреться вокруг, убедиться в безопасности','проверить наличие дыхания и сердечную деятельность','надеть (если имеются) перчатки','проводить сердечно-легочную реанимацию до приезда бригады скорой медицинской помощи или до появления дыхания, сердцебиения, затем привести пострадавшего в боковое устойчивое положение']},
+{e:'🚗',t:'ДТП, закрытая травма живота',q:'Первая помощь при обнаружении пострадавшего в автомобильной аварии с подозрением на закрытую травму живота (пострадавший находится на обочине дороги).',a:[1,4,6,5,3],tip:'Осмотр → скорая → на спину, валик под колени → не поить и не обезболивать → наблюдать. Не везти самостоятельно.',o:['провести первичный осмотр пострадавшего','срочно посадить пострадавшего в машину, включить фары и ехать как можно быстрее в сторону населенного пункта навстречу скорой помощи','наблюдать за пострадавшим до приезда бригады скорой помощи','попросить вызвать бригаду скорой помощи или сделать это самостоятельно','после придания пострадавшему необходимого положения, не поить, не обезболивать до приезда бригады скорой помощи','уложить пострадавшего на спину, под колени положить валик','предложить пострадавшему расположиться на переднем сиденье автомобиля и принять удобное положение','по возможности ввести обезболивающий препарат внутримышечно после придания пострадавшему необходимого положения']},
+{e:'😰',t:'Травматический шок',q:'Первая помощь при травматическом шоке (пострадавший в сознании, имеется глубокая рана в области голени).',a:[1,3,6,5,8,2,7,4],tip:'Стоп кровотечение → скорая → обезболить → повязка → иммобилизация → укутать → питьё → наблюдать.',o:['остановить кровотечение','укутать теплыми вещами','попросить вызвать бригаду скорой помощи или сделать это самостоятельно','наблюдать за пострадавшим до приезда бригады скорой медицинской помощи','наложить повязку на рану','по возможности обезболить','дать обильное питье, сладкий чай','обеспечить транспортную иммобилизацию']},
+{e:'🐝',t:'Укус пчелы при аллергии',q:'Первая помощь при укусе пчелы (пострадавший в сознании, у него ранее наблюдалась выраженная аллергическая реакция на пчелиный яд).',a:[1,6,2,4,5,3,8,7],tip:'Скорая → на твёрдое → жало и холод → пульс и дыхание → давление → наблюдать → если остановка — реанимация.',o:['попросить вызвать бригаду скорой помощи или сделать это самостоятельно','ограничить поступление аллергена в организм (удалить жало, приложить холод к месту укуса)','наблюдать за пострадавшим до приезда бригады скорой медицинской помощи','проконтролировать пульс и дыхание','проконтролировать по возможности артериальное давление','уложить пострадавшего на твердую поверхность','начать проводить искусственное дыхание при остановке дыхания','начать проводить непрямой массаж сердца при остановке сердцебиения']},
+{e:'🤕',t:'Открытая черепно-мозговая травма',q:'Помощь пострадавшему с открытой черепно-мозговой травмой без явных признаков повреждения шейного отдела позвоночника.',a:[7,3,4,1,8,6],tip:'Помощь → перчатки → оценить состояние → «Чепец» (не «Уздечка») → зафиксировать голову → следить.',o:['наложить стерильную салфетку на рану и зафиксировать повязкой «Чепец»','наложить стерильную салфетку на рану и зафиксировать повязкой «Уздечка»','по возможности обработать руки антисептиком, надеть перчатки','оценить состояние пострадавшего (пульс, дыхание, сознание)','переместить пострадавшего в более удобное место для оказания помощи','следить за дыханием и сознанием пострадавшего до прибытия бригады скорой медицинской помощи','позвать на помощь, попросить вызвать бригаду скорой помощи или сделать это самостоятельно','зафиксировать голову пострадавшего']},
+{e:'🔥',t:'Глубокие термические ожоги',q:'Помощь пострадавшему с глубокими термическими ожогами (горит одежда в области кисти и предплечья).',a:[7,1,8,5,3,4],tip:'Потушить покрывалом → помощь → перчатки → охладить мокрой тканью → обезболить и снять одежду → повязка. Масло и отрывание одежды не применяются.',o:['позвать на помощь, попросить вызвать бригаду скорой помощи или сделать это самостоятельно','оторвать от обожжённой поверхности прилипшую одежду','по возможности обезболить, затем снять с руки одежду не повреждая кожу','наложить на рану стерильную салфетку, обернуть тканью','охладить участок тканью, смоченной холодной водой','обожжённую поверхность смазать подсолнечным маслом','набросить на руку пострадавшего покрывало или предметы одежды, чтобы прекратить процесс горения','по возможности обработать руки антисептиком, надеть перчатки']},
+{e:'🧵',t:'Повешение',q:'Первая помощь при повешении.',a:[3,7,2,5,6],tip:'Освободить из петли (узел не трогать) → скорая → шея зафиксирована → дыхательные пути → СЛР.',o:['остановить кровотечение','произвести иммобилизацию шейного отдел позвоночника','освободить пострадавшего из петли, разрезать веревку, оставляя нетронутым узел','согреть пострадавшего','восстановить проходимость дыхательных путей','приступить к сердечно-лёгочной реанимации в случае отсутствия сердечной и дыхательной деятельности','попросить вызвать бригаду скорой помощи или сделать это самостоятельно','облить пострадавшего холодной водой']},
+{e:'🧱',t:'Сдавление конечности',q:'Первая помощь при сдавлении конечности пострадавшего бетонным обломком (после происшествия прошло около 3 часов).',a:[5,1,2,7,4,6,8,3],tip:'Скорая → жгут ДО освобождения → освободить → асептическая повязка → тугой бинт → снять жгут → шина → охладить.',o:['наложить резиновый жгут на конечность перед освобождением конечности','освободить конечность от бетонного обломка','охладить конечность','туго забинтовать конечность от периферии к центру','попросить вызвать бригаду скорой помощи или сделать это самостоятельно','освободить конечность от жгута','наложить асептическую повязку на рану','иммобилизировать конечность']},
+{e:'🦊',t:'Укус животного (подозрение на бешенство)',q:'Первая помощь при укусе дикого животного (животное с подозрением на бешенство).',a:[4,6,2,8],tip:'Мыло и вода → перекись, йод по краям → стерильная повязка → в травмпункт. Результатов анализов животного не ждать.',o:['попытаться выдавить кровь из раны','наложить на рану стерильную повязку','наложить жгут выше места раны (царапины)','немедленно промыть рану (царапину) большим количеством проточной воды с мылом','обработать края раны (царапину) 96% спиртом','обработать рану (царапину) раствором перекиси водорода, края раны − 5% настойкой йода или 70% спиртом','лечение должно начаться после взятия анализов у животного и установления у него бешенства','отвезти в ближайшие часы пострадавшего в травматологический пункт для дальнейшего оказания медицинской помощи']},
+{e:'🖐️',t:'Скальпированная рана кисти',q:'Первая помощь при скальпированной ране тыльной поверхности правой кисти (пострадавший в сознании, жалуется на боль в правой кисти, из которой необильно вытекает кровь тёмно-багрового цвета).',a:[8,5,6,2,4,7,3],tip:'Помощь → скорая → снять украшения → антисептик → давящая повязка → косынка → наблюдать. Жгут не нужен: кровь тёмная.',o:['наложить кровоостанавливающий жгут выше места ранения','по возможности, обработать края раны антисептиком','наблюдать за пострадавшим до приезда скорой помощи','наложить давящую повязку на место ранения','попросить вызвать бригаду скорой помощи или сделать это самостоятельно','снять украшения и браслеты с пострадавшей конечности','придать конечности физиологическое положение с помощью косынки','позвать на помощь']},
+{e:'🫖',t:'Термический ожог 1–2 степени',q:'Первая помощь при термическом ожоге 1–2 степени ладонной поверхности правой кисти.',a:[8,2,5,4,6,3,7,1],tip:'Убрать источник → помощь → снять украшения → 15–20 минут под холодной водой → повязка → обезболить → скорая или к врачу → наблюдать.',o:['наблюдать за пострадавшим до приезда скорой помощи или до обращения его к врачу','позвать на помощь','по возможности, обезболить','промыть кисть пострадавшего в течении 15-20 минут под струей холодной воды','снять украшения и браслеты с пострадавшей конечности','наложить стерильную, смоченную в кипяченой воде марлевую повязку или чистую хлопчатобумажную ткань','вызвать бригаду скорой помощи или предложить самостоятельно обратиться к врачу','удалить источник поражения']},
+{e:'🌀',t:'Эпилептический припадок',q:'Первая помощь при эпилептическом припадке.',a:[6,4,8,2,7,3],tip:'Обезопасить место → мягкое под голову → скорая → засечь время → на бок после приступа → наблюдать. Палку в рот и удерживание за руки недопустимы.',o:['вставить в рот пострадавшему деревянный предмет (палку)','зафиксировать время начала и окончания приступа','наблюдать за пострадавшим до приезда бригады скорой помощи','подложить под голову мягкий предмет (шарф, платок) и придерживать голову пострадавшего руками','удерживать пострадавшего за руки и ноги','обезопасить пространство рядом с пострадавшим, убрать посторонние травмирующие предметы','после окончания приступа повернуть голову пострадавшего на бок','попросить окружающих вызвать бригаду скорой помощи']}
+];
+
+/* ============ ШУТКИ ============ */
+const PRAISE=['Верно.','Правильный шаг.','Хорошо, продолжайте.','Всё по алгоритму.','Верно, следующий шаг.'];
+const WRONG_ORDER=['Этот шаг нужен, но на этом этапе он преждевременен.','Действие верное, но порядок нарушен.','Сейчас должен быть другой шаг.','Последовательность важна: подумайте, что делается раньше.'];
+const GRANNY=['Этого действия нет в правильном алгоритме.','Это действие неверное и может навредить пострадавшему.','Такой шаг не рекомендован при оказании первой помощи.','Нет, это лишнее действие. Вернитесь к алгоритму.'];
+const TRAP_FOUND=['Верно, это лишнее действие.','Правильно: этот шаг нельзя выполнять.','Лишний шаг найден.','Верно, это недопустимое действие.'];
+const WIN_Q=['Алгоритм выполнен верно.','Все шаги в правильном порядке.','Отлично, вопрос пройден.','Верно: последовательность соблюдена.'];
+const INTRO=['Выберите шаги в правильной последовательности.','Определите порядок действий.','Начинайте с самого первого шага.','Внимательно прочитайте ситуацию.'];
+const RANKS=[[.3,'📘','Нужно повторить материал'],[.5,'📗','Базовый уровень, стоит повторить ошибки'],[.7,'🩺','Хороший результат'],[.9,'✅','Очень хороший результат'],[1.01,'🏆','Отличный результат']];
+
+/* ============ РЕЖИМЫ ============ */
+const MODES=[
+ {id:'train',e:'📘',n:'Обучение',d:'Выбирайте шаги по порядку, ошибки подсвечиваются сразу. Без штрафов, можно выбрать любой вопрос.',hint:'Перетаскивайте варианты в ячейки по порядку. Ячеек столько же, сколько вариантов: лишние варианты остаются в списке, а лишние ячейки — пустыми. Нажатие на вариант тоже кладёт его в ячейку.'},
+ {id:'exam',e:'📝',n:'Экзамен',d:'Все 20 вопросов вперемешку, без подсказок. Соберите порядок и сдайте ответ.',hint:'Перетащите нужные шаги в ячейки по порядку. Лишние варианты оставьте в списке, лишние ячейки — пустыми. Можно менять шаги местами и возвращать обратно. Затем нажмите «Сдать ответ».'},
+ {id:'blitz',e:'⏱️',n:'На время',d:'10 вопросов с ограничением времени. Каждая ошибка сокращает время.',hint:'Перетаскивайте шаги в ячейки. Ошибка отнимает 4 секунды.'},
+ {id:'hard',e:'❤️',n:'Три жизни',d:'Три права на ошибку. Сколько из 10 вопросов удастся пройти?',hint:'Каждая ошибка отнимает одну жизнь.'},
+ {id:'traps',e:'🚫',n:'Лишние действия',d:'Найдите шаги, которые выполнять нельзя или не нужно.',hint:'Перетащите в корзину только лишние и недопустимые действия. Нужные не трогайте.'},
+ {id:'cards',e:'📇',n:'Карточки',d:'Читайте вопрос, затем открывайте верный порядок и подсказку для запоминания.',hint:'Сначала вспомните порядок сами, затем нажмите «Показать ответ».'}
+];
+
+/* ============ СОСТОЯНИЕ ============ */
+const $=s=>document.querySelector(s);
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const badOf=q=>q.o.map((_,i)=>i+1).filter(n=>!q.a.includes(n));
+const S={};
+let best={};
+try{best=JSON.parse(localStorage.getItem('skoraya-best')||'{}')}catch(e){}
+
+function show(id){['menu','game','results'].forEach(s=>$('#'+s).hidden=s!==id);window.scrollTo(0,0)}
+
+function buildMenu(){
+  $('#modes').innerHTML=MODES.map(m=>`<button class="mode" data-id="${m.id}"><span class="em">${m.e}</span><b>${m.n}</b><span class="d">${m.d}</span>${best[m.id]!=null?`<span class="rec">Рекорд: ${best[m.id]}%</span>`:''}</button>`).join('');
+}
+$('#modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(b){Snd.unlock();start(b.dataset.id)}});
+
+function rain(list,n=24){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  for(let i=0;i<n;i++){const s=document.createElement('span');s.className='fall';s.textContent=rnd(list);s.style.left=Math.random()*100+'vw';s.style.animationDuration=(2+Math.random()*2.5)+'s';s.style.animationDelay=Math.random()*.6+'s';s.style.fontSize=(20+Math.random()*24)+'px';document.body.appendChild(s);setTimeout(()=>s.remove(),5500)}
+}
+
+function start(id,list){
+  const all=Q.map((_,i)=>i);
+  Object.assign(S,{mode:id,i:0,score:0,bonus:0,hearts:3,missed:new Set(),totalMist:0,timer:null,over:false});
+  const withTraps=all.filter(i=>badOf(Q[i]).length>0);
+  if(list)S.order=list;
+  else if(id==='train'||id==='cards')S.order=all;
+  else if(id==='exam')S.order=shuffle(all);
+  else if(id==='traps')S.order=shuffle(withTraps).slice(0,10);
+  else S.order=shuffle(all).slice(0,10);
+  S.max=id==='exam'?S.order.length:id==='traps'?S.order.length*10:S.order.length;
+  const m=MODES.find(x=>x.id===id);
+  $('#modeName').textContent=m.e+' '+m.n;
+  $('#hearts').hidden=id!=='hard';
+  $('#timerWrap').hidden=id!=='blitz';
+  const jw=$('#jumpWrap'); jw.hidden=!(id==='train'||id==='cards');
+  if(!jw.hidden)$('#jump').innerHTML=S.order.map((qi,k)=>`<option value="${k}">${k+1}. ${Q[qi].e} ${Q[qi].t}</option>`).join('');
+  show('game');
+  if(id==='blitz')Snd.play('siren');
+  loadQ();
+}
+
+function setTrust(v){S.trust=Math.max(0,Math.min(100,v));$('#trustFill').style.width=S.trust+'%';$('#patient').textContent=S.trust<25?'😵':S.trust<50?'😬':S.trust<80?'🙂':'😎'}
+function say(t){$('#bubble').textContent=t}
+function updHud(){
+  $('#prog').textContent=`Вопрос ${S.i+1} из ${S.order.length}`;
+  $('#hearts').textContent=S.hearts>0?'❤️'.repeat(S.hearts)+'🖤'.repeat(3-S.hearts):'🖤🖤🖤';
+  const pts=S.mode==='traps'?S.score+' очк.':S.mode==='train'||S.mode==='cards'?'':'Баллы: '+S.score;
+  $('#scoreP').textContent=pts;$('#scoreP').hidden=!pts;
+}
+const cur=()=>Q[S.order[S.i]];
+
+function loadQ(){
+  clearInterval(S.timer);
+  Object.assign(S,{found:[],mist:0,done:false});
+  const q=cur();
+  S.slots=Array(q.o.length).fill(0);
+  $('#qEmoji').textContent=q.e;$('#qTitle').textContent=q.t;$('#qText').textContent=q.q;
+  $('#hint').textContent=MODES.find(m=>m.id===S.mode).hint;
+  $('#review').innerHTML='';
+  if(S.mode==='train'||S.mode==='cards')$('#jump').value=S.i;
+  setTrust(30);say(rnd(INTRO));updHud();renderOpts();renderActions();
+  if(S.mode==='blitz')startTimer(15+6*q.a.length);
+  Snd.play('pop');
+}
+
+function itemHTML(n,o={}){
+  const q=cur();
+  return `<div class="item${o.locked?' locked':''}${o.found?' found':''}" data-n="${n}"${o.locked?'':' tabindex="0"'} role="button"><span class="grip" aria-hidden="true">${o.locked?'':'⠿'}</span><span class="num">${n}</span><span>${q.o[n-1]}</span></div>`;
+}
+function renderOpts(){
+  const q=cur(),N=q.o.length,all=q.o.map((_,i)=>i+1);
+  if(S.mode==='cards'){$('#opts').innerHTML=`<div class="pool">${all.map(n=>itemHTML(n,{locked:true})).join('')}</div>`;return}
+  const placed=new Set(S.slots);
+  const pool=all.filter(n=>!placed.has(n)&&!S.found.includes(n));
+  let h=`<div class="zt">Варианты (${pool.length})</div><div class="pool" data-drop="pool">${pool.map(n=>itemHTML(n,{locked:S.done})).join('')||'<span class="empty">Все варианты разобраны</span>'}</div>`;
+  if(S.mode==='traps'){
+    h+=`<div class="zt">🗑️ Корзина: лишние и вредные действия</div><div class="trash" data-drop="trash">${S.found.map(n=>itemHTML(n,{locked:true,found:true})).join('')||'<span class="empty">Перетащите сюда лишнее</span>'}</div>`;
+  }else{
+    h+=`<div class="zt">Порядок действий (ячеек: ${N})</div><div class="slots">${S.slots.map((n,k)=>{
+      let cls=n?' filled':'';
+      if(S.done&&S.mode==='exam')cls+=(n===(q.a[k]||0))?' ok':' bad';
+      return `<div class="slot${cls}" data-slot="${k}"><span class="sn">${k+1}</span><div>${n?itemHTML(n,{locked:S.done||S.mode!=='exam'}):'<span class="ph">перетащите сюда</span>'}</div></div>`;
+    }).join('')}</div>`;
+  }
+  $('#opts').innerHTML=h;
+}
+
+function renderActions(){
+  const A=$('#actions'),last=S.i===S.order.length-1;
+  const next=`<button class="btn red" id="next">${last?'Результат':'Дальше ▶'}</button>`;
+  if(S.mode==='cards'){
+    A.innerHTML=`<button class="btn ghost" id="prev"${S.i===0?' disabled':''}>◀ Назад</button>`+(S.done?'':`<button class="btn" id="reveal">Показать ответ</button>`)+(S.done?next:'');
+  }else if(S.mode==='exam'&&!S.done){
+    A.innerHTML=`<button class="btn ghost" id="clear"${S.slots.some(Boolean)?'':' disabled'}>↩ Сбросить</button><button class="btn red" id="submit"${S.slots.some(Boolean)?'':' disabled'}>Сдать ответ</button>`;
+  }else A.innerHTML=S.done?next:'';
+}
+
+$('#actions').addEventListener('click',e=>{
+  const id=e.target.id;
+  if(id==='next')nextQ();
+  else if(id==='prev'){S.i--;loadQ()}
+  else if(id==='reveal'){reveal('Правильный порядок');S.done=true;Snd.play('pop');renderActions()}
+  else if(id==='clear'){S.slots=S.slots.map(()=>0);Snd.play('pop');renderOpts();renderActions()}
+  else if(id==='submit'){const q=cur();finishQ(S.slots.every((n,k)=>n===(q.a[k]||0)))}
+});
+let drag=null,noClick=false;
+function dropTarget(x,y){
+  const el=document.elementFromPoint(x,y);if(!el)return null;
+  const sl=el.closest('.slot');if(sl)return {t:'slot',k:+sl.dataset.slot,el:sl};
+  const pl=el.closest('[data-drop="pool"]');if(pl)return {t:'pool',el:pl};
+  const tr=el.closest('[data-drop="trash"]');if(tr)return {t:'trash',el:tr};
+  return null;
+}
+function clearOver(){document.querySelectorAll('.over').forEach(e=>e.classList.remove('over'))}
+function endDrag(){if(!drag)return;if(drag.ghost)drag.ghost.remove();if(drag.el)drag.el.classList.remove('dragging');clearOver();drag=null}
+$('#opts').addEventListener('pointerdown',e=>{
+  const it=e.target.closest('.item');
+  if(!it||S.done||it.classList.contains('locked'))return;
+  const grip=e.target.closest('.grip');
+  if(e.pointerType!=='mouse'&&!grip)return;
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  drag={touch:e.pointerType!=='mouse',n:+it.dataset.n,el:it,id:e.pointerId,sx:e.clientX,sy:e.clientY,on:false,ghost:null};
+});
+document.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  if(!drag.on&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>6){
+    const g=drag.el.cloneNode(true);g.classList.add('ghost');g.style.width=drag.el.offsetWidth+'px';document.body.appendChild(g);
+    drag.ghost=g;drag.on=true;drag.el.classList.add('dragging');
+  }
+  if(!drag.on)return;
+  e.preventDefault();
+  drag.ghost.style.left=Math.max(4,e.clientX-30)+'px';drag.ghost.style.top=(e.clientY-(drag.touch?78:24))+'px';
+  clearOver();const t=dropTarget(e.clientX,e.clientY);if(t)t.el.classList.add('over');
+  if(e.clientY<70)window.scrollBy(0,-14);else if(e.clientY>innerHeight-70)window.scrollBy(0,14);
+},{passive:false});
+document.addEventListener('pointerup',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  if(drag.on){const t=dropTarget(e.clientX,e.clientY),n=drag.n;endDrag();noClick=true;setTimeout(()=>noClick=false,0);place(n,t)}
+  else endDrag();
+});
+document.addEventListener('pointercancel',endDrag);
+$('#opts').addEventListener('click',e=>{
+  if(noClick)return;
+  const it=e.target.closest('.item');
+  if(it&&!S.done&&!it.classList.contains('locked'))tap(+it.dataset.n);
+});
+$('#opts').addEventListener('keydown',e=>{
+  if(e.key!=='Enter'&&e.key!==' ')return;
+  const it=e.target.closest('.item');
+  if(it&&!S.done&&!it.classList.contains('locked')){e.preventDefault();tap(+it.dataset.n)}
+});
+$('#jump').addEventListener('change',e=>{S.i=+e.target.value;loadQ()});
+$('#back').addEventListener('click',()=>{clearInterval(S.timer);Snd.play('pop');buildMenu();show('menu')});
+
+function reveal(note,show=true){
+  const q=cur(),bad=badOf(q);
+  $('#review').innerHTML=`<div class="review"><b>${note}:</b><ol>${q.a.map(n=>`<li><span class="num sm">${n}</span>${q.o[n-1]}</li>`).join('')}</ol>${bad.length?`<p class="tip">🚫 Лишние действия: ${bad.join(', ')}</p>`:''}<p class="tip">💡 ${q.tip}</p></div>`;
+}
+
+function shake(b){if(!b)return;b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}
+
+function tap(n){
+  Snd.unlock();
+  if(S.mode==='traps')return place(n,{t:'trash'});
+  const k=S.slots.indexOf(n);
+  if(k>=0)return place(n,{t:'pool'});
+  const free=S.slots.indexOf(0);
+  if(free>=0)place(n,{t:'slot',k:free});
+}
+function place(n,t){
+  if(S.done||!t)return renderOpts();
+  const q=cur();
+  if(S.mode==='traps'){
+    if(t.t!=='trash')return renderOpts();
+    const bad=badOf(q);
+    if(bad.includes(n)){S.found.push(n);Snd.play('found');setTrust(S.trust+70/bad.length);say(rnd(TRAP_FOUND));renderOpts();if(S.found.length===bad.length)finishQ(true)}
+    else{S.mist++;S.totalMist++;Snd.play('bad');setTrust(S.trust-12);say('Этот шаг нужен, его в корзину отправлять не надо.');renderOpts();shake($(`.item[data-n="${n}"]`))}
+    return;
+  }
+  if(S.mode==='exam'){
+    const from=S.slots.indexOf(n);
+    if(t.t==='slot'){const m=S.slots[t.k];if(from>=0)S.slots[from]=m;S.slots[t.k]=n}
+    else if(t.t==='pool'&&from>=0)S.slots[from]=0;
+    Snd.play('pop');renderOpts();renderActions();return;
+  }
+  if(t.t!=='slot'||S.slots[t.k])return renderOpts();
+  const k=t.k;
+  if(q.a[k]===n){
+    S.slots[k]=n;Snd.play('good');setTrust(S.trust+70/q.a.length);say(rnd(PRAISE));renderOpts();
+    if(q.a.every((x,i)=>S.slots[i]===x))finishQ(true);
+    return;
+  }
+  S.mist++;S.totalMist++;setTrust(S.trust-15);
+  const inAns=q.a.includes(n);
+  Snd.play(inAns?'bad':'trap');say(inAns?rnd(WRONG_ORDER):rnd(GRANNY));
+  if(S.mode==='blitz'){S.left=Math.max(0,S.left-4);updTimer()}
+  if(S.mode==='hard'){
+    S.hearts--;updHud();
+    if(S.hearts<=0){S.over=true;S.done=true;clearInterval(S.timer);S.missed.add(S.order[S.i]);setTrust(0);say('Жизни закончились. Разберите правильный порядок ниже.');Snd.play('lose');reveal('Правильный порядок');renderOpts();renderActions();return}
+  }
+  renderOpts();
+  shake($(`.item[data-n="${n}"]`));shake($(`.slot[data-slot="${k}"]`));
+}
+
+function finishQ(ok,why){
+  S.done=true;clearInterval(S.timer);
+  const idx=S.order[S.i];
+  if(!ok||S.mist>0)S.missed.add(idx);
+  if(S.mode==='traps')S.score+=Math.max(0,10-3*S.mist);
+  else if(ok&&S.mode!=='train'){S.score++;if(S.mode==='blitz')S.bonus+=Math.round(S.left)}
+  if(ok){
+    setTrust(100);$('#patient').textContent='🙂';
+    say(S.mode==='exam'?'Верно.':rnd(WIN_Q));
+    Snd.play('win');rain(['🎉','🚑','💉','🩺','⭐'],16);
+    if(S.mode==='exam'||S.mode==='traps'||S.mode==='train'||S.mode==='blitz'||S.mode==='hard')reveal(ok&&S.mist===0?'Верно. Эталон':'Эталон для закрепления');
+  }else{
+    setTrust(10);
+    say(why==='time'?'Время вышло.':'Ответ неверный.');
+    Snd.play('lose');reveal('Правильный порядок');
+  }
+  updHud();renderOpts();renderActions();
+}
+
+function nextQ(){
+  Snd.play('pop');
+  if(S.over||S.i>=S.order.length-1){results();return}
+  S.i++;loadQ();
+}
+
+/* таймер для режима блиц */
+function startTimer(sec){
+  S.total=sec;S.left=sec;let lastSec=Math.ceil(sec);updTimer();
+  S.timer=setInterval(()=>{
+    S.left-=.1;
+    const sc=Math.ceil(S.left);
+    if(sc!==lastSec){lastSec=sc;if(sc<=5&&sc>0)Snd.play('tick')}
+    updTimer();
+    if(S.left<=0){clearInterval(S.timer);finishQ(false,'time')}
+  },100);
+}
+function updTimer(){
+  const l=Math.max(0,S.left);
+  $('#timerFill').style.width=(l/S.total*100)+'%';
+  $('#timerTxt').textContent=Math.ceil(l)+' с';
+}
+
+/* ============ РЕЗУЛЬТАТЫ ============ */
+function results(){
+  clearInterval(S.timer);
+  let ratio,line;
+  const n=S.order.length;
+  if(S.mode==='exam'){ratio=S.score/n;line=`Верно: <b>${S.score}</b> из ${n}`}
+  else if(S.mode==='blitz'){ratio=S.score/n;line=`Спасено: <b>${S.score}</b> из ${n}, бонус за скорость: ${S.bonus} с`}
+  else if(S.mode==='hard'){ratio=S.score/n;line=S.over?`Пройдено вопросов: <b>${S.score}</b> из ${n}`:`Все ${n} вопросов пройдены, жизней осталось: ${S.hearts}`}
+  else if(S.mode==='traps'){ratio=S.score/S.max;line=`Очков: <b>${S.score}</b> из ${S.max}`}
+  else{ratio=Math.max(0,1-S.totalMist/(n*3));line=`Ошибок по дороге: <b>${S.totalMist}</b>`}
+  const rk=RANKS.find(r=>ratio<r[0]);
+  const pct=Math.round(ratio*100);
+  if(S.mode!=='train'&&S.mode!=='cards'){if(best[S.mode]==null||pct>best[S.mode]){best[S.mode]=pct;try{localStorage.setItem('skoraya-best',JSON.stringify(best))}catch(e){}}}
+  const missed=[...S.missed];
+  const m=MODES.find(x=>x.id===S.mode);
+  $('#results').innerHTML=`<div class="card res"><div class="big">${rk[1]}</div><h2>${rk[2]}</h2><p>${m.e} ${m.n}: ${line}</p>
+    ${S.mode==='cards'?'':`<p>Результат: ${pct}%</p>`}
+    ${missed.length?`<h3 style="margin:16px 0 4px">Работа над ошибками</h3><ul class="misses">${missed.map(i=>`<li>${Q[i].e} ${Q[i].t}</li>`).join('')}</ul>`:'<p>Ошибок нет.</p>'}
+    <div class="actions" style="justify-content:center">
+      ${missed.length?`<button class="btn red" id="rMiss">Разобрать ошибки</button>`:''}
+      <button class="btn" id="rAgain">Ещё раз</button>
+      <button class="btn ghost" id="rMenu">В меню</button>
+    </div></div>`;
+  show('results');
+  if(ratio>=.7){Snd.play('win');rain(['🎉','🏆','🚑','🩺','⭐','💉'],40)}else Snd.play('lose');
+  $('#rMiss')&&($('#rMiss').onclick=()=>{Snd.play('pop');start('train',missed)});
+  $('#rAgain').onclick=()=>{Snd.play('pop');start(S.mode)};
+  $('#rMenu').onclick=()=>{Snd.play('pop');buildMenu();show('menu')};
+}
+
+/* ============ ЗВУК: кнопки ============ */
+function syncSnd(){
+  const b=$('#mute');b.setAttribute('aria-pressed',Snd.muted);
+  b.textContent=Snd.muted?'🔇 Звук выкл':'🔊 Звук вкл';
+  $('#vol').value=Math.round(Snd.vol*100);$('#vol').disabled=Snd.muted;
+}
+$('#mute').addEventListener('click',()=>{Snd.unlock();Snd.setMuted(!Snd.muted);syncSnd();if(!Snd.muted)Snd.play('good')});
+$('#vol').addEventListener('input',e=>Snd.setVol(e.target.value/100));
+$('#vol').addEventListener('change',()=>Snd.play('pop'));
+
+/* клавиши 1–8 выбирают шаги, Enter — главная кнопка */
+document.addEventListener('keydown',e=>{
+  if($('#game').hidden||e.target.tagName==='SELECT'||e.target.tagName==='INPUT')return;
+  if(/^[1-8]$/.test(e.key)){const b=$(`.item[data-n="${e.key}"]`);if(b&&!S.done&&!b.classList.contains('locked'))tap(+e.key)}
+  else if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){const b=$('#next')||$('#submit')||$('#reveal');if(b&&!b.disabled)b.click()}
+});
+
+['pointerdown','touchend','click'].forEach(ev=>document.addEventListener(ev,()=>Snd.unlock(),{passive:true}));
+try{buildMenu()}catch(err){showErr(err)}
+try{syncSnd()}catch(err){}
+try{Snd.warm()}catch(err){}
+</script>
+</body>
+</html>
